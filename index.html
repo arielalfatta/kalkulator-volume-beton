@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ConcreteCalc — Kalkulator Volume &amp; Material Beton</title>
+    <meta
+      name="description"
+      content="Kalkulator volume beton presisi untuk pelat lantai, balok, kolom, pondasi, dan tangga lengkap dengan estimasi kebutuhan material SNI."
+    />
+    <meta property="og:title" content="ConcreteCalc — Kalkulator Volume & Material Beton" />
+    <meta
+      property="og:description"
+      content="Kalkulator volume beton presisi untuk pelat lantai, balok, kolom, pondasi, dan tangga lengkap dengan estimasi kebutuhan material SNI."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <div class="header-inner">
+          <a href="#top" id="brand-link" class="brand-wordmark">ConcreteCalc</a>
+
+          <nav class="desktop-nav" aria-label="Navigasi utama">
+            <button type="button" class="nav-tab is-active" data-tab="calculator">
+              Kalkulator
+            </button>
+            <button type="button" class="nav-tab" data-tab="boq" id="nav-boq-desktop">
+              Rekap Proyek (3)
+            </button>
+            <button type="button" class="nav-tab" data-tab="standards">
+              Standar SNI
+            </button>
+          </nav>
+
+          <div class="header-actions">
+            <button type="button" id="header-export-btn" class="btn btn-dark">
+              Ekspor CSV
+            </button>
+          </div>
+        </div>
+
+        <nav class="mobile-nav" aria-label="Navigasi mobile">
+          <button type="button" class="nav-tab is-active" data-tab="calculator">
+            Kalkulator
+          </button>
+          <button type="button" class="nav-tab" data-tab="boq" id="nav-boq-mobile">
+            Rekap Proyek (3)
+          </button>
+          <button type="button" class="nav-tab" data-tab="standards">
+            Standar SNI
+          </button>
+        </nav>
+      </header>
+
+      <main class="main-content">
+        <!-- TAB 1: KALKULATOR -->
+        <section id="view-calculator" class="view-panel is-active">
+          <div class="calc-grid">
+            <div class="stack-lg">
+              <div class="card">
+                <div class="card-header-row">
+                  <div>
+                    <h1 class="section-title">Konfigurasi Elemen Struktur</h1>
+                    <p class="section-subtitle">
+                      Pilih bentuk struktur dan masukkan ukuran aktual di lapangan.
+                    </p>
+                  </div>
+                  <button type="button" id="reset-calc-btn" class="btn btn-outline">
+                    Reset Input
+                  </button>
+                </div>
+
+                <div class="element-tabs" role="tablist" aria-label="Pilih tipe elemen beton" id="element-tabs">
+                  <button type="button" class="seg-btn is-active" data-element="slab" role="tab" aria-selected="true">
+                    Pelat Lantai
+                  </button>
+                  <button type="button" class="seg-btn" data-element="beam" role="tab" aria-selected="false">
+                    Balok / Sloof
+                  </button>
+                  <button type="button" class="seg-btn" data-element="column_rect" role="tab" aria-selected="false">
+                    Kolom Persegi
+                  </button>
+                  <button type="button" class="seg-btn" data-element="column_round" role="tab" aria-selected="false">
+                    Kolom Bulat
+                  </button>
+                  <button type="button" class="seg-btn" data-element="footing" role="tab" aria-selected="false">
+                    Pondasi Tapak
+                  </button>
+                  <button type="button" class="seg-btn" data-element="stairs" role="tab" aria-selected="false">
+                    Tangga Beton
+                  </button>
+                </div>
+
+                <div class="blueprint-box">
+                  <div class="blueprint-bar">
+                    <span class="blueprint-label">Sketsa Geometri &amp; Dimensi</span>
+                    <span id="formula-label" class="blueprint-formula tabular-nums"></span>
+                  </div>
+                  <div id="blueprint-stage" class="blueprint-stage"></div>
+                </div>
+
+                <div id="dimension-inputs" class="inputs-grid"></div>
+              </div>
+
+              <div class="card">
+                <h2 class="subsection-title">Mutu Beton (SNI 7394:2008) &amp; Faktor Lapangan</h2>
+
+                <div class="two-col-grid">
+                  <div>
+                    <label for="grade-select" class="field-label">Pilih Mutu Beton</label>
+                    <select id="grade-select" class="select-control"></select>
+                    <p id="grade-application" class="helper-text"></p>
+                  </div>
+
+                  <div class="stack-lg" style="gap: 16px;">
+                    <div>
+                      <div class="field-row-header">
+                        <span class="field-label" style="margin-bottom: 0;">Faktor Susut / Waste Lapangan</span>
+                        <span id="waste-badge" class="mono" style="font-size: 12px; font-weight: 600; color: var(--accent-ink);">+5%</span>
+                      </div>
+                      <div class="waste-controls">
+                        <div class="preset-strip" id="waste-presets">
+                          <button type="button" class="preset-btn" data-waste="0">0%</button>
+                          <button type="button" class="preset-btn is-active" data-waste="5">5%</button>
+                          <button type="button" class="preset-btn" data-waste="10">10%</button>
+                          <button type="button" class="preset-btn" data-waste="15">15%</button>
+                        </div>
+                        <input
+                          type="number"
+                          id="waste-custom"
+                          min="0"
+                          max="50"
+                          value="5"
+                          aria-label="Persentase waste kustom"
+                          class="waste-custom-input tabular-nums"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <span class="field-label">Kemasan Semen Portland</span>
+                      <div class="bag-grid" id="bag-weight-tabs">
+                        <button type="button" class="preset-btn" data-bag="40">Sak 40 kg</button>
+                        <button type="button" class="preset-btn is-active" data-bag="50">Sak 50 kg</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="divider-top">
+                  <button type="button" id="toggle-price-btn" class="link-toggle">
+                    Sesuaikan Harga Satuan Material &amp; Ready-Mix
+                  </button>
+                  <div id="price-editor" class="price-grid hidden"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Hasil Live -->
+            <aside class="card sticky-panel">
+              <div class="result-top-meta">
+                <span style="font-size: 12px; font-weight: 500; color: var(--text-muted);">
+                  Total Volume Pengecoran
+                </span>
+                <span id="result-meta" class="mono" style="font-size: 12px; color: var(--text-muted);"></span>
+              </div>
+
+              <div class="hero-metric">
+                <div class="hero-value-row">
+                  <span id="res-total-m3" class="hero-value">0,000</span>
+                  <span class="hero-unit">m³</span>
+                </div>
+                <div class="hero-submetrics">
+                  <span id="res-net-m3">Volume Bersih: 0,000 m³</span>
+                  <span aria-hidden="true">·</span>
+                  <span id="res-waste-m3">Waste: 0,000 m³</span>
+                  <span aria-hidden="true">·</span>
+                  <span id="res-liters">0 Liter</span>
+                </div>
+              </div>
+
+              <div class="readymix-row">
+                <div>
+                  <span class="material-name">Pemesanan Ready-Mix</span>
+                  <span class="material-note">Kapasitas standar truk molen</span>
+                </div>
+                <div class="material-qty">
+                  <span id="res-truck-7" style="display: block; color: var(--text-primary); font-size: 12px;"></span>
+                  <span id="res-truck-3"></span>
+                </div>
+              </div>
+
+              <div class="material-section">
+                <h3 class="material-heading">Kebutuhan Material Adukan Manual (SNI 7394:2008)</h3>
+                <div class="material-list">
+                  <div class="material-row">
+                    <div>
+                      <span class="material-name">Semen Portland</span>
+                      <span id="res-cement-note" class="material-note"></span>
+                    </div>
+                    <div class="material-qty">
+                      <strong id="res-cement-bags">0 sak</strong>
+                      <span id="res-cement-kg">0,0 kg</span>
+                    </div>
+                  </div>
+
+                  <div class="material-row">
+                    <div>
+                      <span class="material-name">Pasir Beton</span>
+                      <span class="material-note">Berat jenis rata-rata 1.400 kg/m³</span>
+                    </div>
+                    <div class="material-qty">
+                      <strong id="res-sand-m3">0,00 m³</strong>
+                      <span id="res-sand-kg">0 kg</span>
+                    </div>
+                  </div>
+
+                  <div class="material-row">
+                    <div>
+                      <span class="material-name">Batu Pecah / Kerikil</span>
+                      <span class="material-note">Split 1/2 · berat jenis 1.350 kg/m³</span>
+                    </div>
+                    <div class="material-qty">
+                      <strong id="res-gravel-m3">0,00 m³</strong>
+                      <span id="res-gravel-kg">0 kg</span>
+                    </div>
+                  </div>
+
+                  <div class="material-row">
+                    <div>
+                      <span class="material-name">Air Kerja</span>
+                      <span id="res-water-note" class="material-note"></span>
+                    </div>
+                    <div class="material-qty">
+                      <strong id="res-water-liters">0 liter</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cost-box">
+                <div class="cost-line">
+                  <span style="color: var(--text-secondary);">Estimasi Material Site-Mix</span>
+                  <span id="res-sitemix-cost" class="mono" style="font-weight: 600;">Rp 0</span>
+                </div>
+                <div class="cost-line">
+                  <span style="color: var(--text-secondary);">Estimasi Beton Ready-Mix</span>
+                  <span id="res-readymix-cost" class="mono" style="font-weight: 500; color: var(--text-secondary);">Rp 0</span>
+                </div>
+              </div>
+
+              <div class="add-boq-box">
+                <div>
+                  <label for="boq-item-name" class="field-label">Label Item untuk Rekap Proyek</label>
+                  <input
+                    type="text"
+                    id="boq-item-name"
+                    class="text-control"
+                    value="Pelat Lantai Utama"
+                    placeholder="Misal: Kolom Lantai 1"
+                  />
+                </div>
+                <button type="button" id="add-boq-btn" class="btn btn-accent btn-full">
+                  + Tambahkan ke Rekap Proyek
+                </button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- TAB 2: REKAP PROYEK -->
+        <section id="view-boq" class="view-panel">
+          <div id="boq-populated">
+            <div class="kpi-strip">
+              <div class="kpi-card">
+                <span class="kpi-label">Total Volume Beton</span>
+                <span id="boq-kpi-vol" class="kpi-value">0,000 m³</span>
+                <span id="boq-kpi-net" class="kpi-sub mono">Bersih 0,000 m³</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Kebutuhan Semen</span>
+                <span id="boq-kpi-bags" class="kpi-value">0 sak</span>
+                <span class="kpi-sub">Akumulasi seluruh item terfilter</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Pasir &amp; Kerikil Split</span>
+                <span id="boq-kpi-agg" class="kpi-value" style="font-size: 20px;">0,0 / 0,0 m³</span>
+                <span class="kpi-sub">Pasir beton / Batu pecah</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Estimasi Material</span>
+                <span id="boq-kpi-cost" class="kpi-value accent">Rp 0</span>
+                <span class="kpi-sub">Berdasarkan harga satuan aktif</span>
+              </div>
+            </div>
+
+            <div class="card card-flush">
+              <div class="table-toolbar">
+                <div class="toolbar-filters">
+                  <div class="search-wrap">
+                    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                      type="text"
+                      id="boq-search"
+                      class="search-input"
+                      placeholder="Cari nama item atau mutu..."
+                    />
+                  </div>
+                  <select id="boq-filter-type" class="select-control" style="width: auto;" aria-label="Filter tipe struktur">
+                    <option value="all">Semua Tipe Struktur</option>
+                    <option value="slab">Pelat Lantai</option>
+                    <option value="beam">Balok / Sloof</option>
+                    <option value="column_rect">Kolom Persegi</option>
+                    <option value="column_round">Kolom Bulat</option>
+                    <option value="footing">Pondasi Tapak</option>
+                    <option value="stairs">Tangga Beton</option>
+                  </select>
+                </div>
+
+                <div class="toolbar-actions">
+                  <button type="button" id="boq-copy-btn" class="btn btn-outline">
+                    Salin Ringkasan
+                  </button>
+                  <button type="button" id="boq-export-btn" class="btn btn-dark">
+                    Ekspor CSV
+                  </button>
+                  <button type="button" id="boq-clear-btn" class="btn btn-danger-outline">
+                    Kosongkan
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Elemen Struktur</th>
+                      <th>Dimensi</th>
+                      <th>Mutu</th>
+                      <th class="text-right">Unit</th>
+                      <th class="text-right">Volume (+Waste)</th>
+                      <th class="text-right">Semen</th>
+                      <th class="text-right">Pasir / Split</th>
+                      <th class="text-right">Estimasi Biaya</th>
+                      <th class="text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="boq-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="boq-empty" class="empty-state hidden">
+            <h2 class="section-title">Daftar Rekap Proyek Masih Kosong</h2>
+            <p>
+              Hitung elemen struktur di tab Kalkulator lalu tambahkan ke daftar ini untuk
+              mendapatkan total volume beton dan akumulasi material satu bangunan.
+            </p>
+            <div class="empty-actions">
+              <button type="button" id="empty-go-calc-btn" class="btn btn-accent">
+                + Hitung Elemen Pertama
+              </button>
+              <button type="button" id="empty-load-sample-btn" class="btn btn-outline">
+                Muat Contoh Rumah 2 Lantai
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: STANDAR SNI -->
+        <section id="view-standards" class="view-panel">
+          <div class="card card-flush">
+            <div style="padding: 24px; border-bottom: 1px solid var(--border-hairline);">
+              <h2 class="section-title">Referensi Koefisien Analisa Beton (SNI 7394:2008)</h2>
+              <p class="section-subtitle" style="max-width: 680px;">
+                Kebutuhan material dasar per 1 m³ beton berdasarkan standar campuran SNI serta
+                perkiraan konversi kuat tekan karakteristik terhadap silinder (fc&apos;).
+              </p>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Mutu Beton</th>
+                    <th>Setara Silinder</th>
+                    <th class="text-right">Semen (kg/m³)</th>
+                    <th class="text-right">Pasir (kg/m³)</th>
+                    <th class="text-right">Kerikil Split (kg/m³)</th>
+                    <th class="text-right">Air (L/m³)</th>
+                    <th class="text-right">Est. Ready-Mix</th>
+                    <th>Rekomendasi Penggunaan</th>
+                  </tr>
+                </thead>
+                <tbody id="standards-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <span>ConcreteCalc · Kalkulator Volume &amp; Material Beton (HTML, CSS, JavaScript)</span>
+          <span>
+            <a href="./concretecalc-html-css-js.zip" download="concretecalc-html-css-js.zip" class="footer-zip-link">
+              Unduh Paket ZIP (index.html, style.css, app.js)
+            </a>
+          </span>
+        </div>
+      </footer>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
